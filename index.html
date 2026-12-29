@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIMONCHIK3D — Студия ватермарки и презентации рендеров</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' rx='5' transform='rotate(45 16 16)' fill='%238b5cf6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg0:#140e26;--bg1:#1b1233;--sur:#241a44;--sur2:#2c2054;
+  --line:rgba(167,139,250,.22);--line2:rgba(167,139,250,.4);
+  --vio:#8b5cf6;--vio2:#a78bfa;--lav:#b18cff;--mag:#e879f9;--deep:#7c3aed;
+  --amber:#fbbf24;--ok:#34d399;--bad:#f87171;--info:#60a5fa;
+  --tx:#f3eefc;--mut:#a99fd6;--track:#2e2456;
+  --grad:linear-gradient(135deg,#7c3aed,#c026d3 60%,#e879f9);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg0);color:var(--tx);min-height:100vh;overflow-x:hidden;scrollbar-color:var(--vio) var(--bg1);scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--vio),var(--deep));border-radius:8px;border:2px solid var(--bg1)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--vio2),var(--mag))}
+::selection{background:rgba(139,92,246,.45)}
+.aurora{position:fixed;border-radius:50%;filter:blur(95px);pointer-events:none;z-index:0;mix-blend-mode:screen}
+.a1{width:56vw;height:56vw;left:-14vw;top:-18vw;background:radial-gradient(circle,rgba(124,58,237,.5),transparent 65%);animation:d1 26s ease-in-out infinite alternate}
+.a2{width:44vw;height:44vw;right:-12vw;top:6vh;background:radial-gradient(circle,rgba(232,121,249,.32),transparent 65%);animation:d2 32s ease-in-out infinite alternate}
+.a3{width:38vw;height:38vw;left:26vw;bottom:-20vw;background:radial-gradient(circle,rgba(251,191,36,.14),transparent 65%);animation:d3 38s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(9vw,7vh) scale(1.12)}}
+@keyframes d2{to{transform:translate(-7vw,9vh) scale(.9)}}
+@keyframes d3{to{transform:translate(6vw,-6vh) scale(1.15)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+header{position:fixed;inset:0 0 auto 0;height:64px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(14px,4vw,40px);background:rgba(20,14,38,.74);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:2.5px;font-size:14px;min-width:0}
+.brand small{display:block;font-weight:500;letter-spacing:1px;color:var(--mut);font-size:11px}
+.hright{display:flex;align-items:center;gap:10px}
+.hlink{display:flex;align-items:center;gap:8px;color:var(--vio2);text-decoration:none;font-size:13px;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:99px;transition:.25s;white-space:nowrap}
+.hlink:hover{border-color:var(--mag);color:var(--mag);box-shadow:0 0 18px rgba(232,121,249,.25)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+main{position:relative;z-index:2;max-width:1480px;margin:0 auto;padding:96px clamp(14px,4vw,40px) 60px}
+.reveal{opacity:0;transform:translateY(22px);animation:up .7s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.intro h1{font-size:clamp(27px,4vw,46px);font-weight:900;letter-spacing:-.5px;line-height:1.12}
+.intro h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro p{color:var(--mut);margin-top:10px;max-width:720px;font-size:15px;line-height:1.6}
+.chips{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--vio2);background:rgba(139,92,246,.08)}
+.chip.hot{color:var(--mag);border-color:rgba(232,121,249,.35)}
+.chip.warm{color:var(--amber);border-color:rgba(251,191,36,.3)}
+.studio{display:grid;grid-template-columns:1fr 384px;gap:22px;margin-top:28px;align-items:start}
+.stage-card{background:linear-gradient(160deg,var(--sur),var(--bg1));border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.stage-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg button,.toolbtn{font:inherit;font-size:12px;font-weight:600;color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;transition:.2s}
+.seg button:hover,.toolbtn:hover{color:var(--tx);border-color:var(--line2)}
+.seg button.on{color:#fff;background:var(--grad);border-color:transparent;box-shadow:0 4px 16px rgba(139,92,246,.4)}
+.toolbtn.on{color:#fff;background:var(--grad);border-color:transparent}
+.toolbtn:disabled,.seg button:disabled{opacity:.35;cursor:not-allowed}
+.toolbtn.hold:active{color:#fff;background:var(--grad)}
+.stage{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#171129;touch-action:none}
+.stage.single{cursor:grab}
+.stage.dragging{cursor:grabbing}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+.drop-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,14,38,.74);backdrop-filter:blur(4px);border:2px dashed var(--mag);border-radius:14px;color:var(--mag);font-weight:800;font-size:clamp(14px,2.4vw,22px);letter-spacing:1px;opacity:0;pointer-events:none;transition:.2s;z-index:5}
+.drop-hint.show{opacity:1}
+.empty-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;pointer-events:none;font-size:12px;font-weight:600;color:var(--tx);background:rgba(20,14,38,.72);border:1px solid var(--line2);padding:8px 14px;border-radius:99px;backdrop-filter:blur(6px);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.info-strip{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.info-txt{font-size:12px;color:var(--mut);line-height:1.6}
+.info-txt b{color:var(--vio2);font-weight:600}
+.hist-wrap{display:flex;align-items:center;gap:8px}
+.hist-wrap span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);font-weight:700}
+#hist{width:200px;height:56px;border:1px solid var(--line);border-radius:8px;background:rgba(10,6,22,.5)}
+.export-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(139,92,246,.05)}
+.export-bar label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+select{font:inherit;font-size:13px;color:var(--tx);background:var(--sur2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer}
+select:focus-visible,button:focus-visible,input:focus-visible,.stage:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.qwrap{display:flex;align-items:center;gap:8px;min-width:150px;flex:1;max-width:220px}
+.qwrap input{flex:1}
+.qval{font-size:11.5px;font-weight:700;color:var(--amber);min-width:36px;text-align:right}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:13.5px;font-weight:700;border-radius:12px;padding:12px 18px;cursor:pointer;transition:.22s;border:1px solid transparent;text-decoration:none}
+.btn svg{width:16px;height:16px;flex:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-p{color:#fff;background:var(--grad);box-shadow:0 8px 26px rgba(139,92,246,.38)}
+.btn-p:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 34px rgba(192,38,211,.5)}
+.btn-g{color:var(--vio2);background:rgba(139,92,246,.07);border-color:var(--line)}
+.btn-g:hover:not(:disabled){color:var(--tx);border-color:var(--line2);background:rgba(139,92,246,.14)}
+.btn-w{color:var(--amber);background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.28)}
+.btn-w:hover:not(:disabled){background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.5)}
+.btn-sm{padding:8px 14px;font-size:12px}
+.panel{position:sticky;top:88px;max-height:calc(100vh - 112px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(170deg,var(--sur),var(--bg1));border:1px solid var(--line);border-radius:20px;padding:20px 18px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.panel h2{font-size:13px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--vio2);display:flex;align-items:center;gap:10px;margin:18px 0 4px}
+.panel h2:first-child{margin-top:0}
+.panel h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.grp{padding:13px 0;border-bottom:1px dashed rgba(167,139,250,.15)}
+.grp:last-child{border-bottom:none}
+.lbl{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;color:var(--tx);margin-bottom:9px}
+.val{font-size:11.5px;font-weight:700;color:var(--amber);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);padding:2px 9px;border-radius:99px;min-width:44px;text-align:center}
+.hint{font-size:11px;color:var(--mut);margin-top:7px;line-height:1.5}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--track);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--vio);box-shadow:0 0 12px rgba(139,92,246,.7);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15);border-color:var(--mag)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--vio);box-shadow:0 0 12px rgba(139,92,246,.7)}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+.colorrow{display:flex;align-items:center;gap:12px}
+input[type=color]{width:52px;height:40px;border:none;border-radius:10px;background:none;cursor:pointer;padding:0}
+input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+input[type=color]::-webkit-color-swatch{border-radius:8px;border:2px solid var(--line2)}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.sw{width:26px;height:26px;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:.18s}
+.sw:hover{transform:scale(1.18)}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--vio),0 0 14px rgba(139,92,246,.6)}
+.switchrow{display:flex;justify-content:space-between;align-items:center}
+.switch{position:relative;width:46px;height:25px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;cursor:pointer;z-index:2;margin:0}
+.knob{position:absolute;inset:0;border-radius:99px;background:var(--track);border:1px solid var(--line);transition:.25s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--mut);transition:.25s}
+.switch input:checked + .knob{background:var(--grad);border-color:transparent;box-shadow:0 0 14px rgba(192,38,211,.5)}
+.switch input:checked + .knob::after{left:24px;background:#fff}
+.switch input:focus-visible + .knob{outline:2px solid var(--amber);outline-offset:2px}
+.txt{width:100%;font:inherit;font-size:13.5px;color:var(--tx);background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px;transition:.2s}
+.txt:focus{border-color:var(--vio);box-shadow:0 0 0 3px rgba(139,92,246,.2);outline:none}
+.txt:disabled{opacity:.4}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{font-size:11px;color:var(--mut);margin:10px 0 6px;font-weight:600;letter-spacing:.5px}
+.disabled{opacity:.45;pointer-events:none}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset{font:inherit;font-size:11.5px;font-weight:700;color:var(--tx);background:rgba(139,92,246,.08);border:1px solid var(--line);border-radius:10px;padding:9px 8px;cursor:pointer;transition:.2s;text-align:left;line-height:1.35}
+.preset small{display:block;font-weight:500;color:var(--mut);font-size:10px;margin-top:2px}
+.preset:hover{border-color:var(--mag);background:rgba(232,121,249,.12);transform:translateY(-1px)}
+.posrow{display:flex;gap:14px;align-items:flex-start}
+.agrid{display:grid;grid-template-columns:repeat(3,32px);gap:5px;flex:none;padding-top:2px}
+.agrid button{width:32px;height:25px;border-radius:7px;border:1px solid var(--line);background:var(--bg1);cursor:pointer;position:relative;transition:.15s}
+.agrid button::after{content:"";position:absolute;inset:0;margin:auto;width:6px;height:6px;border-radius:2px;background:var(--mut);transition:.15s}
+.agrid button:hover{border-color:var(--mag);background:rgba(232,121,249,.15)}
+.agrid button:hover::after{background:var(--mag);box-shadow:0 0 8px var(--mag)}
+.pos-sliders{flex:1;min-width:0}
+.code-card{margin-top:22px;background:linear-gradient(170deg,var(--sur),var(--bg1));border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.code-head h3{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--vio2)}
+.code-head span{font-size:11.5px;color:var(--mut)}
+pre{margin:0;padding:18px;max-height:380px;overflow:auto;font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:12.5px;line-height:1.65;background:rgba(10,6,22,.55);white-space:pre;tab-size:2}
+.tt{color:#c084fc;font-weight:600}.ta{color:#93c5fd}.tv{color:#fcd34d}.tc{color:#7d74a8;font-style:italic}
+footer{margin-top:26px;padding:18px 20px;border:1px dashed var(--line);border-radius:16px;font-size:13px;color:var(--mut);line-height:1.7}
+footer b{color:var(--vio2)}
+footer a{color:var(--mag);text-decoration:none}
+footer a:hover{text-decoration:underline}
+#toasts{position:fixed;right:20px;bottom:20px;z-index:100;display:flex;flex-direction:column;gap:10px;max-width:min(360px,90vw)}
+.toast{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:13px;font-size:13.5px;font-weight:600;color:var(--tx);background:rgba(36,26,68,.95);backdrop-filter:blur(10px);border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.5);animation:tin .35s cubic-bezier(.2,.9,.3,1.2)}
+.toast.out{animation:tout .3s forwards}
+.toast svg{width:18px;height:18px;flex:none}
+.toast.ok{border-color:rgba(52,211,153,.5)}.toast.ok svg{color:var(--ok)}
+.toast.bad{border-color:rgba(248,113,113,.5)}.toast.bad svg{color:var(--bad)}
+.toast.info{border-color:rgba(96,165,250,.5)}.toast.info svg{color:var(--info)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}}
+@keyframes tout{to{opacity:0;transform:translateX(40px)}}
+/* ---- окно готового файла ---- */
+.dl-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,6,22,.72);backdrop-filter:blur(8px);animation:fin .25s ease}
+.dl-overlay[hidden]{display:none}
+@keyframes fin{from{opacity:0}}
+.dl-card{position:relative;width:min(480px,94vw);max-height:92vh;overflow-y:auto;background:linear-gradient(165deg,var(--sur2),var(--bg1));border:1px solid var(--line2);border-radius:20px;padding:22px;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(139,92,246,.18);animation:pop .35s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(14px)}}
+.dl-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(139,92,246,.08);color:var(--mut);font-size:15px;cursor:pointer;transition:.2s;z-index:2}
+.dl-x:hover{color:var(--tx);border-color:var(--mag)}
+.dl-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--ok);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);padding:5px 12px;border-radius:99px;margin-bottom:14px}
+.dl-thumb{aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#171129;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.dl-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.dl-icon{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--grad);color:#fff}
+.dl-icon b{font-size:30px;font-weight:900;letter-spacing:2px}
+.dl-icon span{font-size:11px;font-weight:600;opacity:.85;letter-spacing:1px}
+.dl-name{font-size:14px;font-weight:700;color:var(--tx);word-break:break-all;margin-bottom:4px}
+.dl-info{font-size:12px;color:var(--mut);margin-bottom:16px}
+.dl-info b{color:var(--amber)}
+.dl-actions{display:flex;gap:10px;flex-wrap:wrap}
+.dl-actions .btn{flex:1;min-width:150px}
+.dl-hint{font-size:12px;color:var(--mut);line-height:1.6;margin-top:14px;padding:11px 13px;border:1px dashed var(--line);border-radius:10px;background:rgba(139,92,246,.05)}
+.dl-hint b{color:var(--vio2)}
+/* ---- панель файлов ---- */
+.tray-btn{position:fixed;left:20px;bottom:20px;z-index:90;display:flex;align-items:center;gap:9px;font:inherit;font-size:13px;font-weight:700;color:var(--tx);background:rgba(36,26,68,.92);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:99px;padding:11px 18px;cursor:pointer;box-shadow:0 12px 36px rgba(0,0,0,.5);transition:.22s}
+.tray-btn:hover{border-color:var(--mag);transform:translateY(-2px)}
+.tray-btn svg{width:16px;height:16px;color:var(--vio2)}
+.tray-count{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--grad);color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.tray-panel{position:fixed;left:20px;bottom:70px;z-index:95;width:min(380px,92vw);max-height:min(440px,60vh);overflow-y:auto;background:linear-gradient(170deg,var(--sur2),var(--bg1));border:1px solid var(--line2);border-radius:16px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:pop .3s cubic-bezier(.2,.9,.3,1.15)}
+.tray-panel[hidden]{display:none}
+.tray-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tray-head h4{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--vio2)}
+.tray-clear{font:inherit;font-size:11px;font-weight:600;color:var(--mut);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px}
+.tray-clear:hover{color:var(--bad)}
+.tray-empty{font-size:12.5px;color:var(--mut);text-align:center;padding:22px 10px;line-height:1.6}
+.tray-item{display:flex;gap:11px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:rgba(139,92,246,.05);transition:.2s}
+.tray-item:hover{border-color:var(--line2)}
+.tray-item:last-child{margin-bottom:0}
+.tray-thumb{width:56px;height:40px;border-radius:8px;overflow:hidden;flex:none;background:#171129;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.tray-thumb img{width:100%;height:100%;object-fit:cover}
+.tray-thumb i{font-style:normal;font-size:10px;font-weight:900;color:#fff;background:var(--grad);width:100%;height:100%;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+.tray-meta{flex:1;min-width:0}
+.tray-meta b{display:block;font-size:12px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tray-meta span{font-size:10.5px;color:var(--mut)}
+.tray-dl{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--grad);color:#fff;text-decoration:none;transition:.2s;box-shadow:0 4px 14px rgba(139,92,246,.4)}
+.tray-dl:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(192,38,211,.5)}
+.tray-dl svg{width:16px;height:16px}
+@media (max-width:1020px){.studio{grid-template-columns:1fr}.panel{position:static;max-height:none}.brand small{display:none}main{padding-top:84px}.hlink .txt-l{display:none}.tray-btn{left:14px;bottom:14px}.tray-panel{left:14px;bottom:64px}#toasts{right:14px;bottom:64px}}
+</style>
+  <meta name="author" content="DIMONCHIK3D">
+</head>
+<body>
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div><div class="grain"></div>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs><rect x="7" y="7" width="18" height="18" rx="5" transform="rotate(45 16 16)" fill="url(#lg)"/><text x="16" y="20.5" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Arial">D</text></svg>
+    <div>DIMONCHIK3D<small>ватермарка · грейдинг · экспорт для портфолио</small></div>
+  </div>
+  <div class="hright">
+    <button class="btn btn-p btn-sm" id="hUpload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4-4 4M4 20h16"/></svg>Загрузить рендер</button>
+    <a class="hlink" href="https://www.artstation.com/dimonchik3d" target="_blank" rel="noopener"><span class="live"></span><span class="txt-l">ArtStation</span> ↗</a>
+  </div>
+</header>
+<main>
+  <section class="intro reveal" style="animation-delay:.05s">
+    <h1>Рендер + <em>ватермарка</em> = готовый кадр для портфолио</h1>
+    <p>Вставьте изображение кнопкой, перетаскиванием или Ctrl+V. Настройте свет, цвет, кадрирование и фиолетовую метку — всё в реальном времени. Скачайте готовое изображение с ватермаркой в PNG, JPEG, WebP или гибридный SVG с векторной меткой поверх растра.</p>
+    <div class="chips"><span class="chip">PNG · JPEG · WebP · SVG</span><span class="chip hot">Ctrl+V вставка</span><span class="chip warm">Кадрирование 16:9 / 1:1 / 21:9</span><span class="chip">Гистограмма и грейдинг</span></div>
+  </section>
+  <section class="studio">
+    <div class="stage-card reveal" style="animation-delay:.15s">
+      <div class="stage-toolbar">
+        <div class="seg" id="bgSeg" role="group" aria-label="Фон-макет без изображения">
+          <button data-bg="scene" class="on">Сцена 永学</button>
+          <button data-bg="dark">Тёмный</button>
+          <button data-bg="paper">Бумага</button>
+          <button data-bg="checker">Шахматка</button>
+        </div>
+        <div class="seg">
+          <button class="toolbtn" id="bGrid" title="Сетка третей — только предпросмотр">Сетка</button>
+          <button class="toolbtn hold" id="bCompare" disabled title="Удерживайте, чтобы увидеть оригинал">Оригинал ⧗</button>
+          <button class="toolbtn" id="bRemove" disabled title="Убрать изображение">✕ Убрать</button>
+        </div>
+      </div>
+      <div class="stage single" id="stage" tabindex="0" role="application" aria-label="Сцена: тяните метку мышью или стрелками; файл изображения — подложкой">
+        <canvas id="view"></canvas>
+        <div class="drop-hint" id="dropHint">Отпустите — загрузим Ваш рендер</div>
+        <div class="empty-hint" id="emptyHint">Перетащите рендер сюда · Ctrl+V · или кнопка «Загрузить»</div>
+      </div>
+      <input type="file" id="fileIn" accept="image/*" hidden>
+      <div class="info-strip">
+        <div class="info-txt" id="infoTxt"></div>
+        <div class="hist-wrap"><span>Гистограмма</span><canvas id="hist" width="200" height="56" aria-label="Гистограмма яркости"></canvas></div>
+      </div>
+      <div class="export-bar">
+        <label>Формат <select id="fFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
+        <label>Размер <select id="fSize"><option value="orig">Оригинал</option><option value="4096">4096 px</option><option value="2048" selected>2048 px</option><option value="1080">1080 px</option></select></label>
+        <div class="qwrap"><label>Качество</label><input type="range" id="fQuality" min="50" max="100" value="92"><span class="qval" id="vQuality">92</span></div>
+        <button class="btn btn-p" id="bDown" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg><span id="bDownLbl">Скачать PNG · 2048</span></button>
+        <button class="btn btn-g" id="bHybrid" disabled title="Растровое изображение + векторная ватермарка одним SVG">SVG гибрид</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-g" id="bSvg">SVG метки</button>
+        <button class="btn btn-g" id="bPng">PNG метки (прозрачный)</button>
+        <button class="btn btn-g" id="bCopy">Копировать код</button>
+        <button class="btn btn-w" id="bRandom">Случайный стиль</button>
+        <button class="btn btn-g" id="bReset">Сброс</button>
+      </div>
+    </div>
+    <aside class="panel reveal" style="animation-delay:.25s" aria-label="Параметры">
+      <h2>Изображение</h2>
+      <div class="grp">
+        <div class="row2">
+          <button class="btn btn-p btn-sm" id="bUpload2">Загрузить…</button>
+          <button class="btn btn-g btn-sm" id="bRemove2" disabled>Убрать</button>
+        </div>
+        <div class="sub">КАДРИРОВАНИЕ</div>
+        <select id="cropSel" style="width:100%" disabled>
+          <option value="orig">Оригинальные пропорции</option>
+          <option value="1.7778">16:9 — обложка / превью</option>
+          <option value="1.3333">4:3 — классика</option>
+          <option value="1">1:1 — квадрат ArtStation</option>
+          <option value="1.5">3:2 — фото</option>
+          <option value="2.3333">21:9 — кинолента</option>
+          <option value="0.5625">9:16 — вертикаль / сторис</option>
+        </select>
+        <div id="cropPosBox" style="margin-top:12px"><div class="lbl">Смещение кадра <span class="val" id="vCropPos">50%</span></div><input type="range" id="cropPos" min="0" max="100" value="50" disabled></div>
+        <div class="sub">ПАСПАРТУ (РАМКА)</div>
+        <div class="lbl">Отступ <span class="val" id="vPad">0%</span></div>
+        <input type="range" id="pad" min="0" max="18" value="0">
+        <div class="colorrow" style="margin-top:10px"><input type="color" id="padColor" value="#171129" aria-label="Цвет паспарту"><span class="hint" style="margin:0">Цвет рамки. Тёмное паспарту собирает кадр в галерейную подачу.</span></div>
+        <div class="sub">ГРЕЙД-ПРЕСЕТЫ</div>
+        <div class="presets">
+          <button class="preset gpreset" data-g="0">Нейтраль<small>сброс коррекции</small></button>
+          <button class="preset gpreset" data-g="1">Драма<small>контраст + виньетка</small></button>
+          <button class="preset gpreset" data-g="2">Софт<small>светлее и теплее</small></button>
+          <button class="preset gpreset" data-g="3">Нуар<small>ч/б + зерно</small></button>
+        </div>
+      </div>
+      <h2>Коррекция</h2>
+      <div class="grp"><div class="lbl">Яркость <span class="val" id="vBright">100%</span></div><input type="range" id="aBright" min="50" max="150" value="100"></div>
+      <div class="grp"><div class="lbl">Контраст <span class="val" id="vContrast">100%</span></div><input type="range" id="aContrast" min="50" max="150" value="100"></div>
+      <div class="grp"><div class="lbl">Насыщенность <span class="val" id="vSat">100%</span></div><input type="range" id="aSat" min="0" max="200" value="100"></div>
+      <div class="grp"><div class="lbl">Температура <span class="val" id="vTemp">0</span></div><input type="range" id="aTemp" min="-100" max="100" value="0"><div class="hint">Минус — холоднее, плюс — теплее. Мягкий свет поверх кадра.</div></div>
+      <div class="grp"><div class="lbl">Оттенок <span class="val" id="vHue">0°</span></div><input type="range" id="aHue" min="-60" max="60" value="0"></div>
+      <div class="grp"><div class="lbl">Виньетка <span class="val" id="vVig">0%</span></div><input type="range" id="aVig" min="0" max="100" value="0"></div>
+      <div class="grp"><div class="lbl">Плёночное зерно <span class="val" id="vGrain">0%</span></div><input type="range" id="aGrain" min="0" max="100" value="0"></div>
+      <h2>Ватермарка</h2>
+      <div class="grp"><div class="presets">
+        <button class="preset wpreset" data-p="0">Лаванда 38%<small>универсальный центр</small></button>
+        <button class="preset wpreset" data-p="1">Неон-маджента<small>свечение, жирный</small></button>
+        <button class="preset wpreset" data-p="2">Защита −30°<small>замощение, 16%</small></button>
+        <button class="preset wpreset" data-p="3">Ультра-угол<small>правый нижний</small></button>
+      </div></div>
+      <div class="grp"><div class="lbl">Оттенок <span class="val" id="vColor">#b18cff</span></div>
+        <div class="colorrow"><input type="color" id="cColor" value="#b18cff" aria-label="Цвет ватермарки"><div class="swatches" id="swatches"></div></div>
+      </div>
+      <div class="grp"><div class="lbl">Наложение на кадр</div>
+        <select id="cBlend" style="width:100%"><option value="source-over">Обычное</option><option value="overlay">Overlay — вплавить</option><option value="soft-light">Soft Light — деликатно</option><option value="screen">Screen — осветлить</option><option value="multiply">Multiply — затемнить</option></select>
+        <div class="hint">Режимы наложения действуют на готовом изображении; в чистом SVG/PNG метки — обычное.</div>
+      </div>
+      <div class="grp"><div class="lbl">Прозрачность <span class="val" id="vOpacity">38%</span></div><input type="range" id="cOpacity" min="5" max="100" value="38"></div>
+      <div class="grp"><div class="lbl">Размер <span class="val" id="vSize">96</span></div><input type="range" id="cSize" min="40" max="180" value="96"></div>
+      <div class="grp"><div class="lbl">Разрядка букв <span class="val" id="vSpacing">8</span></div><input type="range" id="cSpacing" min="0" max="24" value="8"></div>
+      <div class="grp"><div class="lbl">Наклон <span class="val" id="vRotation">0°</span></div><input type="range" id="cRotation" min="-45" max="45" value="0"></div>
+      <div class="grp" id="posBox"><div class="lbl">Позиция <span class="val" id="vPos">50 · 50</span></div>
+        <div class="posrow">
+          <div class="agrid" id="agrid" role="group" aria-label="Выравнивание по девяти точкам"></div>
+          <div class="pos-sliders"><div class="sub" style="margin-top:0">ГОРИЗОНТАЛЬ</div><input type="range" id="cPosX" min="0" max="100" value="50"><div class="sub">ВЕРТИКАЛЬ</div><input type="range" id="cPosY" min="0" max="100" value="50"></div>
+        </div>
+        <div class="hint">Тяните метку по сцене. Стрелки — 1%, с Shift — 5%.</div>
+      </div>
+      <div class="grp row2">
+        <div><div class="sub" style="margin-top:0">ЖИРНОСТЬ</div><select id="cWeight" style="width:100%"><option value="400">Обычный</option><option value="700" selected>Жирный</option><option value="900">Чёрный</option></select></div>
+        <div><div class="sub" style="margin-top:0">ШРИФТ</div><select id="cFont" style="width:100%"><option value="Arial, Helvetica, sans-serif" selected>Arial</option><option value="Verdana, Geneva, sans-serif">Verdana</option><option value="Trebuchet MS, Arial, sans-serif">Trebuchet</option><option value="Georgia, serif">Georgia</option><option value="Courier New, monospace">Courier</option></select></div>
+      </div>
+      <div class="grp">
+        <div class="switchrow"><span class="lbl" style="margin:0">Тень под текстом</span><span class="switch"><input type="checkbox" id="cShadow" checked aria-label="Тень"><span class="knob"></span></span></div>
+        <div id="shadowBox" style="margin-top:12px"><div class="lbl">Сила тени <span class="val" id="vShadowStr">45%</span></div><input type="range" id="cShadowStr" min="0" max="100" value="45"></div>
+      </div>
+      <div class="grp">
+        <div class="switchrow"><span class="lbl" style="margin:0">Неон-свечение</span><span class="switch"><input type="checkbox" id="cGlow" aria-label="Свечение"><span class="knob"></span></span></div>
+        <div id="glowBox" style="margin-top:12px"><div class="lbl">Сила свечения <span class="val" id="vGlowStr">60%</span></div><input type="range" id="cGlowStr" min="0" max="100" value="60"></div>
+      </div>
+      <div class="grp">
+        <div class="switchrow"><span class="lbl" style="margin:0">Замощение (защита от кропа)</span><span class="switch"><input type="checkbox" id="cTile" aria-label="Замощение"><span class="knob"></span></span></div>
+        <div id="tileBox" style="margin-top:12px"><div class="lbl">Плотность сетки <span class="val" id="vDensity">45%</span></div><input type="range" id="cDensity" min="10" max="100" value="45"></div>
+      </div>
+      <div class="grp">
+        <div class="switchrow"><span class="lbl" style="margin:0">Строка со ссылкой</span><span class="switch"><input type="checkbox" id="cLink" checked aria-label="Строка ссылки"><span class="knob"></span></span></div>
+        <div class="sub">ТЕКСТ ИМЕНИ</div><input class="txt" id="cName" value="DIMONCHIK3D" maxlength="40">
+        <div class="sub">ТЕКСТ ССЫЛКИ</div><input class="txt" id="cLinkText" value="artstation.com/dimonchik3d" maxlength="60">
+      </div>
+    </aside>
+  </section>
+  <section class="code-card reveal" style="animation-delay:.35s">
+    <div class="code-head"><h3>SVG-код метки · live</h3><span>Комментарии объясняют параметры — файл не ломается</span><button class="btn btn-g btn-sm" id="bCopy2">Копировать</button></div>
+    <pre id="code" tabindex="0"></pre>
+  </section>
+  <footer class="reveal" style="animation-delay:.45s">
+    <b>Пайплайн для ArtStation:</b> загрузите рендер → кадрирование 16:9 для обложки → лёгкий грейдинг → метка в углу или замощение для защиты → экспорт JPEG 92 для веса или PNG для максимума качества. Каждый готовый файл попадает в панель «Файлы» слева внизу — оттуда его можно скачать повторно. <a href="https://www.artstation.com/dimonchik3d" target="_blank" rel="noopener">artstation.com/dimonchik3d</a>
+  </footer>
+</main>
+
+<!-- окно готового файла -->
+<div class="dl-overlay" id="dlOverlay" hidden>
+  <div class="dl-card" role="dialog" aria-modal="true" aria-labelledby="dlName">
+    <button class="dl-x" id="dlClose" aria-label="Закрыть">✕</button>
+    <div class="dl-badge">✓ Файл готов</div>
+    <div class="dl-thumb" id="dlThumb"></div>
+    <div class="dl-name" id="dlName"></div>
+    <div class="dl-info" id="dlInfo"></div>
+    <div class="dl-actions">
+      <a class="btn btn-p" id="dlSave" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>Скачать файл</a>
+      <a class="btn btn-g" id="dlOpen" target="_blank" rel="noopener">Открыть в вкладке</a>
+    </div>
+    <p class="dl-hint" id="dlHint"></p>
+  </div>
+</div>
+
+<!-- панель последних файлов -->
+<button class="tray-btn" id="trayBtn" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5l2 2h11v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2"/></svg>
+  Файлы <span class="tray-count" id="trayCount">0</span>
+</button>
+<div class="tray-panel" id="trayPanel" hidden>
+  <div class="tray-head"><h4>Готовые файлы</h4><button class="tray-clear" id="trayClear">Очистить</button></div>
+  <div id="trayList"></div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="d3d-wm-v3";
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const escX=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const escH=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const hexA=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
+const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+function safeName(s){s=(s||'render').toLowerCase();let out='';for(const ch of s){out+=TR[ch]!==undefined?TR[ch]:ch;}return out.replace(/[^a-z0-9\-_]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'render';}
+function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(b/1024))+' КБ';}
+const DEF={color:"#b18cff",opacity:38,size:96,spacing:8,rotation:0,weight:700,font:"Arial, Helvetica, sans-serif",shadow:true,shadowStr:45,glow:false,glowStr:60,tile:false,density:45,link:true,name:"DIMONCHIK3D",linkText:"artstation.com/dimonchik3d",posX:50,posY:50,blend:"source-over",bright:100,contrast:100,sat:100,temp:0,hue:0,vig:0,grain:0,crop:"orig",cropPos:50,pad:0,padColor:"#171129",bg:"scene",fmt:"png",outSize:"2048",quality:92,grid:false};
+let S=Object.assign({},DEF);
+let IMG=null,IMG_URL=null,IMG_NAME="render",busy=false,compare=false,restored=false;
+const FONTS=[DEF.font,"Verdana, Geneva, sans-serif","Trebuchet MS, Arial, sans-serif","Georgia, serif","Courier New, monospace"];
+const SW=[["#b18cff","Лаванда"],["#8b5cf6","Фиолет"],["#c084fc","Орхидея"],["#e879f9","Маджента"],["#7c3aed","Ультрафиолет"],["#5b21b6","Индиго"]];
+const SUPPORTS_FILTER=(()=>{try{const c=document.createElement("canvas").getContext("2d");c.filter="brightness(50%)";return c.filter==="brightness(50%)";}catch(e){return false;}})();
+const grainCv=document.createElement("canvas");grainCv.width=grainCv.height=128;
+(()=>{const g=grainCv.getContext("2d"),d=g.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=105+Math.random()*55;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}g.putImageData(d,0,0);})();
+const tCv=document.createElement("canvas"),wCv=document.createElement("canvas");
+const view=$("view"),vctx=view.getContext("2d"),stage=$("stage"),hist=$("hist"),hctx=hist.getContext("2d");
+let lastG=null,raf=0,histT=0,saveT=0,dpr=1;
+const DL=[];let lastFocus=null;
+
+/* ---------- геометрия ---------- */
+function geometry(W,H){
+  const sw=IMG?IMG.naturalWidth:1600,sh=IMG?IMG.naturalHeight:900;
+  const ar=S.crop==="orig"?sw/sh:parseFloat(S.crop);
+  let cw,ch;if(sw/sh>ar){ch=sh;cw=ch*ar;}else{cw=sw;ch=cw/ar;}
+  const cx=(sw-cw)*S.cropPos/100,cy=(sh-ch)*S.cropPos/100;
+  const b=S.pad/100*Math.max(cw,ch);
+  const tw=cw+2*b,th=ch+2*b,fit=Math.min(W/tw,H/th);
+  const ow=tw*fit,oh=th*fit,ox=(W-ow)/2,oy=(H-oh)/2;
+  const iw=cw*fit,ih=ch*fit,ix=ox+b*fit,iy=oy+b*fit;
+  return{ox,oy,ow,oh,ix,iy,iw,ih,b,crop:{x:cx,y:cy,w:cw,h:ch},k:iw/1600,sw,sh};
+}
+function exportDims(){
+  const g=geometry(1600,900);
+  const tw=g.crop.w+2*g.b,th=g.crop.h+2*g.b;
+  let L=S.outSize==="orig"?Math.max(tw,th):+S.outSize;
+  L=Math.min(L,8192);
+  const s=L/Math.max(tw,th);
+  return{W:Math.max(2,Math.round(tw*s)),H:Math.max(2,Math.round(th*s))};
+}
+const filterString=()=>{
+  const p=[];
+  if(S.bright!==100)p.push(`brightness(${S.bright}%)`);
+  if(S.contrast!==100)p.push(`contrast(${S.contrast}%)`);
+  if(S.sat!==100)p.push(`saturate(${S.sat}%)`);
+  if(S.hue!==0)p.push(`hue-rotate(${S.hue}deg)`);
+  return p.length?p.join(" "):"none";
+};
+function pixelGrade(ctx,g){
+  if(S.bright===100&&S.contrast===100&&S.sat===100&&S.hue===0)return;
+  const x=Math.max(0,Math.round(g.ix)),y=Math.max(0,Math.round(g.iy));
+  const w=Math.min(ctx.canvas.width-x,Math.round(g.iw)),h=Math.min(ctx.canvas.height-y,Math.round(g.ih));
+  if(w<2||h<2)return;
+  const id=ctx.getImageData(x,y,w,h),d=id.data;
+  const br=S.bright/100,ct=S.contrast/100,sa=S.sat/100,hr=S.hue*Math.PI/180,co=Math.cos(hr),si=Math.sin(hr);
+  const m=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.140,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072];
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i],g2=d[i+1],b=d[i+2];
+    if(S.hue!==0){const nr=m[0]*r+m[1]*g2+m[2]*b,ng=m[3]*r+m[4]*g2+m[5]*b,nb=m[6]*r+m[7]*g2+m[8]*b;r=nr;g2=ng;b=nb;}
+    if(S.sat!==100){const l=.2126*r+.7152*g2+.0722*b;r=l+(r-l)*sa;g2=l+(g2-l)*sa;b=l+(b-l)*sa;}
+    if(S.contrast!==100){r=(r-128)*ct+128;g2=(g2-128)*ct+128;b=(b-128)*ct+128;}
+    if(S.bright!==100){r*=br;g2*=br;b*=br;}
+    d[i]=clamp(r,0,255);d[i+1]=clamp(g2,0,255);d[i+2]=clamp(b,0,255);
+  }
+  ctx.putImageData(id,x,y);
+}
+/* ---------- фон-макет ---------- */
+function drawProcedural(ctx,g){
+  const{ix,iy,iw,ih}=g;
+  ctx.save();ctx.beginPath();ctx.rect(ix,iy,iw,ih);ctx.clip();
+  if(S.bg==="checker"){
+    const s=Math.max(16,iw/25);
+    for(let y=0;y<ih;y+=s)for(let x=0;x<iw;x+=s){ctx.fillStyle=((x/s+y/s)&1)?"#d6cdea":"#efeaf7";ctx.fillRect(ix+x,iy+y,s+1,s+1);}
+  }else if(S.bg==="paper"){
+    const gr=ctx.createRadialGradient(ix+iw/2,iy+ih*.42,10,ix+iw/2,iy+ih*.42,iw*.8);
+    gr.addColorStop(0,"#faf5ea");gr.addColorStop(1,"#ece4d2");ctx.fillStyle=gr;ctx.fillRect(ix,iy,iw,ih);
+  }else if(S.bg==="dark"){
+    const gr=ctx.createLinearGradient(ix,iy,ix+iw,iy+ih);
+    gr.addColorStop(0,"#2a1c52");gr.addColorStop(.55,"#1b1233");gr.addColorStop(1,"#150e28");ctx.fillStyle=gr;ctx.fillRect(ix,iy,iw,ih);
+    const glow=(x,y,r,c,a)=>{const rg=ctx.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,hexA(c,a));rg.addColorStop(1,hexA(c,0));ctx.fillStyle=rg;ctx.fillRect(ix,iy,iw,ih);};
+    glow(ix+iw*.18,iy+ih*.2,iw*.35,"#7c3aed",.4);glow(ix+iw*.83,iy+ih*.82,iw*.38,"#c026d3",.28);
+  }else{
+    const gr=ctx.createRadialGradient(ix+iw/2,iy+ih*.36,10,ix+iw/2,iy+ih*.36,iw*.8);
+    gr.addColorStop(0,"#4b4b53");gr.addColorStop(1,"#2c2c32");ctx.fillStyle=gr;ctx.fillRect(ix,iy,iw,ih);
+    const k=ih/900;
+    const sh=ctx.createRadialGradient(ix+iw/2,iy+ih*.79,0,ix+iw/2,iy+ih*.79,iw*.34);
+    sh.addColorStop(0,"rgba(0,0,0,.32)");sh.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.save();ctx.translate(ix+iw/2,iy+ih*.79);ctx.scale(1,.14);ctx.translate(-(ix+iw/2),-(iy+ih*.79));ctx.fillStyle=sh;ctx.fillRect(ix,iy,iw,ih);ctx.restore();
+    const fam="'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic','Microsoft YaHei',serif";
+    ctx.save();ctx.translate(ix+iw/2,iy+ih*.51);ctx.rotate(-5*Math.PI/180);
+    ctx.font=`700 ${330*k}px ${fam}`;ctx.textAlign="center";ctx.textBaseline="alphabetic";
+    for(const[ch,cx,cy,rot]of[["永",-250*k,80*k,-4],["学",255*k,-55*k,3]]){
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(rot*Math.PI/180);
+      for(let i=14;i>=1;i--){const v=70+Math.round(i*2.2);ctx.fillStyle=`rgb(${v},${v},${v+6})`;ctx.fillText(ch,i*2.4*k,i*3.1*k);}
+      ctx.fillStyle="#d3d3da";ctx.fillText(ch,0,0);ctx.restore();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+/* ---------- ватермарка на canvas ---------- */
+function drawWM(ctx,g){
+  const k=g.k,iw=g.iw,ih=g.ih,size=S.size*k,sp=S.spacing*k;
+  const name=S.name.trim(),link=S.link?S.linkText.trim():"";
+  if(!name&&!link)return;
+  const glowBlur=S.glow?(2+S.glowStr*.14)*k:0,shBlur=S.shadow?6*k:0,shDy=S.shadow?3*k:0;
+  const pad=Math.ceil(Math.max(glowBlur,shBlur)*3+shDy)+6;
+  const LW=Math.ceil(iw)+pad*2,LH=Math.ceil(ih)+pad*2;
+  if(tCv.width!==LW||tCv.height!==LH){tCv.width=LW;tCv.height=LH;wCv.width=LW;wCv.height=LH;}
+  const t=tCv.getContext("2d"),w=wCv.getContext("2d");
+  t.clearRect(0,0,LW,LH);w.clearRect(0,0,LW,LH);
+  t.save();t.translate(pad,pad);t.beginPath();t.rect(0,0,iw,ih);t.clip();
+  t.fillStyle=S.color;t.textBaseline="alphabetic";
+  const line=(txt,fs,wt,ls,cx,cy)=>{
+    t.font=`${wt} ${fs}px ${S.font}`;
+    const chars=[...txt],ws=chars.map(c=>t.measureText(c).width);
+    const total=ws.reduce((a,b)=>a+b,0)+ls*Math.max(0,chars.length-1);
+    let x=cx-total/2;
+    chars.forEach((c,i)=>{t.fillText(c,x,cy);x+=ws[i]+ls;});
+  };
+  if(S.tile){
+    const f=1.75-1.25*S.density/100;
+    const nameW=Math.max(1,name.length)*size*.62+sp*Math.max(0,name.length-1);
+    const W=Math.max(size*6.5*f,nameW*1.12),H=Math.max(size*2.3*f,size*1.7);
+    t.save();t.translate(iw/2,ih/2);t.rotate(S.rotation*Math.PI/180);
+    const R=Math.hypot(iw,ih)/2+Math.max(W,H);
+    for(let y=-R;y<=R;y+=H)for(let x=-R;x<=R;x+=W){
+      if(name)line(name,size,S.weight,sp,x,y);
+      if(link)line(link,size*.34,400,sp*.4+k,x,y+size*.72);
+    }
+    t.restore();
+  }else{
+    const tx=S.posX/100*iw,ty=S.posY/100*ih+(link?0:size*.36);
+    t.save();t.translate(tx,ty);t.rotate(S.rotation*Math.PI/180);
+    if(name)line(name,size,S.weight,sp,0,0);
+    if(link)line(link,size*.34,400,sp*.4+k,0,size*.72);
+    t.restore();
+  }
+  t.restore();
+  const stamp=(color,blur,dy,alpha)=>{w.save();w.shadowColor=hexA(color,alpha);w.shadowBlur=blur;w.shadowOffsetY=LH*2+dy;w.drawImage(tCv,0,-LH*2);w.restore();};
+  if(S.glow)stamp(S.color,glowBlur,0,.25+S.glowStr*.006);
+  if(S.shadow)stamp("#000000",shBlur,shDy,S.shadowStr/100);
+  w.drawImage(tCv,0,0);
+  ctx.save();
+  ctx.beginPath();ctx.rect(g.ix,g.iy,iw,ih);ctx.clip();
+  ctx.globalAlpha=S.opacity/100;
+  ctx.globalCompositeOperation=S.blend;
+  ctx.drawImage(wCv,g.ix-pad,g.iy-pad);
+  ctx.restore();
+}
+/* ---------- сцена ---------- */
+function drawScene(ctx,W,H,o={}){
+  const g=geometry(W,H);
+  if(o.preview)lastG=g;
+  ctx.save();
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.filter="none";
+  if(o.compare&&IMG){
+    ctx.fillStyle="#171129";ctx.fillRect(0,0,W,H);
+    const s=Math.min(W/IMG.naturalWidth,H/IMG.naturalHeight),dw=IMG.naturalWidth*s,dh=IMG.naturalHeight*s;
+    ctx.drawImage(IMG,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();return;
+  }
+  ctx.fillStyle=o.export?S.padColor:"#171129";ctx.fillRect(0,0,W,H);
+  if(S.pad>0&&!o.export){ctx.fillStyle=S.padColor;ctx.fillRect(g.ox,g.oy,g.ow,g.oh);}
+  if(IMG){
+    if(SUPPORTS_FILTER)ctx.filter=filterString();
+    ctx.drawImage(IMG,g.crop.x,g.crop.y,g.crop.w,g.crop.h,g.ix,g.iy,g.iw,g.ih);
+    ctx.filter="none";
+    if(!SUPPORTS_FILTER)pixelGrade(ctx,g);
+  }else drawProcedural(ctx,g);
+  if(S.temp!==0){ctx.save();ctx.globalCompositeOperation="soft-light";ctx.globalAlpha=Math.abs(S.temp)/100*.55;ctx.fillStyle=S.temp>0?"#ff8c2a":"#2a7fff";ctx.fillRect(g.ix,g.iy,g.iw,g.ih);ctx.restore();}
+  if(S.vig>0){const r=Math.max(g.iw,g.ih)*.72,cx=g.ix+g.iw/2,cy=g.iy+g.ih/2;
+    const gr=ctx.createRadialGradient(cx,cy,r*.45,cx,cy,r);
+    gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(1,`rgba(0,0,0,${(S.vig/100*.85).toFixed(3)})`);
+    ctx.save();ctx.fillStyle=gr;ctx.fillRect(g.ix,g.iy,g.iw,g.ih);ctx.restore();}
+  if(S.grain>0){ctx.save();ctx.globalCompositeOperation="overlay";ctx.globalAlpha=S.grain/100*.35;ctx.fillStyle=ctx.createPattern(grainCv,"repeat");ctx.fillRect(g.ix,g.iy,g.iw,g.ih);ctx.restore();}
+  if(!o.contentOnly)drawWM(ctx,g);
+  if(o.preview&&S.grid){
+    ctx.save();ctx.strokeStyle="rgba(243,238,252,.4)";ctx.lineWidth=Math.max(1,dpr);ctx.setLineDash([6*dpr,6*dpr]);
+    for(let i=1;i<3;i++){
+      ctx.beginPath();ctx.moveTo(g.ix+g.iw*i/3,g.iy);ctx.lineTo(g.ix+g.iw*i/3,g.iy+g.ih);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(g.ix,g.iy+g.ih*i/3);ctx.lineTo(g.ix+g.iw,g.iy+g.ih*i/3);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+/* ---------- SVG метки ---------- */
+function filterDefs(s){
+  const parts=[],merge=[];
+  if(s.shadow){const op=(s.shadowStr/100).toFixed(2);
+    parts.push(`<feGaussianBlur in="SourceAlpha" stdDeviation="6" result="sb"/><feOffset in="sb" dy="3" result="so"/><feFlood flood-color="#000000" flood-opacity="${op}" result="sc"/><feComposite in="sc" in2="so" operator="in" result="shadow"/>`);merge.push("shadow");}
+  if(s.glow){const std=(2+s.glowStr*.14).toFixed(1),op=(.25+s.glowStr*.006).toFixed(2);
+    parts.push(`<feGaussianBlur in="SourceAlpha" stdDeviation="${std}" result="gb"/><feFlood flood-color="${s.color}" flood-opacity="${op}" result="gc"/><feComposite in="gc" in2="gb" operator="in" result="glow"/>`);merge.push("glow");}
+  if(!merge.length)return{def:"",attr:""};
+  merge.push("SourceGraphic");
+  return{def:`<filter id="wmF" x="-60%" y="-60%" width="220%" height="220%">${parts.join("")}<feMerge>${merge.map(m=>`<feMergeNode in="${m}"/>`).join("")}</feMerge></filter>`,attr:' filter="url(#wmF)"'};
+}
+function buildBody(s,ann,dw=1600,dh=900){
+  const L=[],fo=(s.opacity/100).toFixed(2),F=filterDefs(s);
+  const name=s.name.trim(),link=s.link?s.linkText.trim():"",hasLink=!!link;
+  const t1=name?`<text x="0" y="0" font-size="${s.size}" font-weight="${s.weight}" letter-spacing="${s.spacing}">${escX(name)}</text>`:"";
+  const t2=hasLink?`<text x="0" y="${Math.round(s.size*.72)}" font-size="${Math.round(s.size*.34)}" letter-spacing="${Math.round(s.spacing*.4+1)}">${escX(link)}</text>`:"";
+  if(ann)L.push('  <!-- ХОЛСТ: PNG масштабируется без потери качества, фон прозрачный -->');
+  if(ann&&(s.shadow||s.glow))L.push('  <!-- ЭФФЕКТЫ: flood-opacity сила, stdDeviation размытие. Уберите filter у g, чтобы отключить -->');
+  L.push('  <defs>'+F.def);
+  if(s.tile){
+    const f=1.75-1.25*s.density/100;
+    const nameW=Math.max(1,name.length)*s.size*.62+s.spacing*Math.max(0,name.length-1);
+    const W=Math.max(Math.round(s.size*6.5*f),Math.round(nameW*1.12));
+    const H=Math.max(Math.round(s.size*2.3*f),Math.round(s.size*1.7));
+    if(ann)L.push('    <!-- ЗАМОЩЕНИЕ: width и height у pattern задают шаг сетки, patternTransform наклон -->');
+    L.push(`    <g id="wmU" fill="${s.color}" fill-opacity="${fo}" font-family="${s.font}" text-anchor="middle"${F.attr}>${t1}${t2}</g>`);
+    L.push(`    <pattern id="wmP" width="${W}" height="${H}" patternUnits="userSpaceOnUse" patternTransform="rotate(${s.rotation})"><use href="#wmU" xlink:href="#wmU" x="${Math.round(W/2)}" y="${Math.round(H/2-s.size*.2)}"/></pattern>`);
+    L.push('  </defs>');
+    L.push(`  <rect width="${dw}" height="${dh}" fill="url(#wmP)"/>`);
+  }else{
+    L.push('  </defs>');
+    const tx=(s.posX/100*dw).toFixed(1),ty=(s.posY/100*dh+(hasLink?0:s.size*.36)).toFixed(1);
+    if(ann)L.push('  <!-- ПОЗИЦИЯ: translate центр метки, rotate наклон. fill цвет, fill-opacity прозрачность от 0 до 1 -->');
+    L.push(`  <g transform="translate(${tx} ${ty}) rotate(${s.rotation})" fill="${s.color}" fill-opacity="${fo}" font-family="${s.font}" text-anchor="middle"${F.attr}>`);
+    if(ann&&t1)L.push('    <!-- СТРОКА 1: font-size размер, font-weight жирность, letter-spacing разрядка -->');
+    if(t1)L.push('    '+t1);
+    if(ann&&t2)L.push('    <!-- СТРОКА 2: ссылка. Удалите строку целиком, если не нужна -->');
+    if(t2)L.push('    '+t2);
+    L.push('  </g>');
+  }
+  return L.join("\n");
+}
+const wrap=(b,dw=1600,dh=900)=>`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${dw}" height="${dh}" viewBox="0 0 ${dw} ${dh}">\n${b}\n</svg>`;
+function highlight(code){
+  return code.split(/(<!--[\s\S]*?-->)/g).map(p=>{
+    if(p.startsWith("<!--"))return `<span class="tc">${escH(p)}</span>`;
+    return escH(p).replace(/([\w:-]+)=("[^"]*")/g,'<span class="ta">$1</span>=<span class="tv">$2</span>').replace(/(&lt;\/?)([a-zA-Z][\w-]*)/g,'$1<span class="tt">$2</span>');
+  }).join("");
+}
+/* ---------- превью ---------- */
+function sizeCanvas(){
+  const r=stage.getBoundingClientRect();
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  const W=Math.max(2,Math.round(r.width*dpr)),H=Math.max(2,Math.round(r.height*dpr));
+  if(view.width!==W||view.height!==H){view.width=W;view.height=H;}
+}
+function renderPreview(){
+  sizeCanvas();
+  drawScene(vctx,view.width,view.height,{preview:true,compare});
+  updateInfo();
+  clearTimeout(histT);histT=setTimeout(drawHist,220);
+}
+function markDirty(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;renderPreview();});}
+function render(){
+  markDirty();
+  $("vColor").textContent=S.color;$("vOpacity").textContent=S.opacity+"%";$("vSize").textContent=S.size;
+  $("vSpacing").textContent=S.spacing;$("vRotation").textContent=S.rotation+"°";
+  $("vShadowStr").textContent=S.shadowStr+"%";$("vGlowStr").textContent=S.glowStr+"%";$("vDensity").textContent=S.density+"%";
+  $("vPos").textContent=Math.round(S.posX)+" · "+Math.round(S.posY);
+  $("vBright").textContent=S.bright+"%";$("vContrast").textContent=S.contrast+"%";$("vSat").textContent=S.sat+"%";
+  $("vTemp").textContent=S.temp;$("vHue").textContent=S.hue+"°";$("vVig").textContent=S.vig+"%";$("vGrain").textContent=S.grain+"%";
+  $("vCropPos").textContent=S.cropPos+"%";$("vPad").textContent=S.pad+"%";$("vQuality").textContent=S.quality;
+  ["cOpacity","cSize","cSpacing","cRotation","cShadowStr","cGlowStr","cDensity","cPosX","cPosY","aBright","aContrast","aSat","aTemp","aHue","aVig","aGrain","cropPos","pad","fQuality"].forEach(id=>paintRange($(id)));
+  $("cShadowStr").disabled=!S.shadow;$("shadowBox").classList.toggle("disabled",!S.shadow);
+  $("cGlowStr").disabled=!S.glow;$("glowBox").classList.toggle("disabled",!S.glow);
+  $("cDensity").disabled=!S.tile;$("tileBox").classList.toggle("disabled",!S.tile);
+  $("posBox").classList.toggle("disabled",S.tile);$("cPosX").disabled=S.tile;$("cPosY").disabled=S.tile;
+  $("cLinkText").disabled=!S.link;
+  $("fQuality").disabled=S.fmt==="png";
+  stage.classList.toggle("single",!S.tile);
+  document.querySelectorAll(".sw").forEach(b=>b.classList.toggle("on",b.dataset.c===S.color));
+  $("code").innerHTML=highlight(wrap(buildBody(S,true)));
+  const fmt=S.fmt.toUpperCase(),sz=S.outSize==="orig"?"оригинал":S.outSize;
+  $("bDownLbl").textContent=`Скачать ${fmt} · ${sz}`;
+  clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},400);
+}
+function paintRange(el){if(!el)return;const p=((+el.value-+el.min)/(+el.max-+el.min))*100;el.style.background=`linear-gradient(90deg,var(--vio) ${p}%,var(--track) ${p}%)`;}
+function updateInfo(){
+  const d=exportDims();
+  const src=IMG?`Источник: <b>${IMG.naturalWidth} × ${IMG.naturalHeight}</b> · ${(IMG.naturalWidth*IMG.naturalHeight/1e6).toFixed(1)} Мп`:`Источник: <b>сцена-макет</b> (загрузите рендер)`;
+  $("infoTxt").innerHTML=`${src}<br>Экспорт: <b>${d.W} × ${d.H}</b> · ${S.fmt.toUpperCase()}${S.fmt!=="png"?" · качество "+S.quality:""} · ${S.tile?"замощение":"одна метка"} · x ${Math.round(S.posX)}% y ${Math.round(S.posY)}%`;
+}
+function drawHist(){
+  hctx.clearRect(0,0,hist.width,hist.height);
+  if(!IMG||!lastG){hctx.fillStyle="rgba(169,159,214,.5)";hctx.font="10px Arial";hctx.textAlign="center";hctx.fillText("появится с изображением",100,32);return;}
+  const s=document.createElement("canvas");s.width=128;s.height=72;
+  const sc=s.getContext("2d");
+  sc.drawImage(view,lastG.ix,lastG.iy,lastG.iw,lastG.ih,0,0,128,72);
+  let d;try{d=sc.getImageData(0,0,128,72).data;}catch(e){return;}
+  const bins=[new Uint32Array(64),new Uint32Array(64),new Uint32Array(64)];
+  for(let i=0;i<d.length;i+=4){bins[0][d[i]>>2]++;bins[1][d[i+1]>>2]++;bins[2][d[i+2]>>2]++;}
+  let mx=1;bins.forEach(b=>b.forEach(v=>{if(v>mx)mx=v;}));
+  hctx.globalCompositeOperation="screen";
+  const cols=["rgba(248,113,113,.6)","rgba(52,211,153,.55)","rgba(96,165,250,.6)"];
+  bins.forEach((b,bi)=>{
+    hctx.beginPath();hctx.moveTo(0,56);
+    for(let i=0;i<64;i++){const x=i/63*200,y=56-Math.min(1,b[i]/mx)*52;hctx.lineTo(x,y);}
+    hctx.lineTo(200,56);hctx.closePath();hctx.fillStyle=cols[bi];hctx.fill();
+  });
+  hctx.globalCompositeOperation="source-over";
+}
+/* ---------- загрузка изображения ---------- */
+function loadFile(f){
+  if(!f||!f.type.startsWith("image/")){toast("Нужен файл изображения (PNG, JPG, WebP)","bad");return;}
+  if(f.size>40*1024*1024){toast("Файл больше 40 МБ — возьмите версию полегче","bad");return;}
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{
+    if(IMG_URL)URL.revokeObjectURL(IMG_URL);
+    IMG=img;IMG_URL=url;IMG_NAME=safeName((f.name||"render").replace(/\.[^.]+$/,""));
+    syncImgUI();render();toast(`Рендер загружен: ${img.naturalWidth} × ${img.naturalHeight}`,"ok");
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("Не удалось прочитать изображение","bad");};
+  img.src=url;
+}
+function removeImage(){
+  if(IMG_URL)URL.revokeObjectURL(IMG_URL);
+  IMG=null;IMG_URL=null;compare=false;syncImgUI();render();toast("Изображение убрано — снова сцена-макет","info");
+}
+function syncImgUI(){
+  const has=!!IMG;
+  ["bDown","bHybrid","bCompare","bRemove","bRemove2","cropSel","cropPos"].forEach(id=>$(id).disabled=!has);
+  $("cropPosBox").classList.toggle("disabled",!has);
+  $("bgSeg").classList.toggle("disabled",has);
+  $("emptyHint").style.display=has?"none":"block";
+}
+/* ---------- тосты ---------- */
+const IC={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>',bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/></svg>',info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5m0-8.9v.1"/></svg>'};
+function toast(msg,type){const t=document.createElement("div");t.className="toast "+(type||"ok");t.innerHTML=IC[type||"ok"]+"<span>"+msg+"</span>";$("toasts").appendChild(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),320);},3400);while($("toasts").children.length>3)$("toasts").firstChild.remove();}
+/* ---------- надёжная выдача файла ---------- */
+function makeThumb(c){
+  try{
+    const t=document.createElement("canvas");
+    const s=Math.min(1,360/Math.max(c.width,c.height));
+    t.width=Math.max(2,Math.round(c.width*s));t.height=Math.max(2,Math.round(c.height*s));
+    const tc=t.getContext("2d");tc.fillStyle="#171129";tc.fillRect(0,0,t.width,t.height);
+    tc.drawImage(c,0,0,t.width,t.height);
+    return t.toDataURL("image/jpeg",.82);
+  }catch(e){return null;}
+}
+function tryAutoSave(url,name){
+  try{
+    const a=document.createElement("a");
+    a.href=url;a.download=name;a.rel="noopener";a.style.display="none";
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>a.remove(),2000);
+    return true;
+  }catch(e){return false;}
+}
+function deliverBlob(blob,name,thumbCanvas){
+  const url=URL.createObjectURL(blob);
+  const item={url,name,size:blob.size,time:new Date(),thumb:thumbCanvas?makeThumb(thumbCanvas):null,kind:(name.split('.').pop()||'file').toUpperCase()};
+  DL.unshift(item);
+  while(DL.length>6){const old=DL.pop();URL.revokeObjectURL(old.url);}
+  renderTray();
+  const inFrame=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
+  const activated=!navigator.userActivation||navigator.userActivation.isActive;
+  const auto=(!inFrame&&activated)?tryAutoSave(url,name):false;
+  openDlModal(item,auto);
+  toast(auto?"Файл готов — сохранение запущено":"Файл готов — нажмите «Скачать файл» в окне","ok");
+}
+function openDlModal(item,auto){
+  lastFocus=document.activeElement;
+  $("dlName").textContent=item.name;
+  $("dlInfo").innerHTML=`Формат: <b>${item.kind}</b> · Размер: <b>${fmtSize(item.size)}</b> · ${item.time.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}`;
+  const th=$("dlThumb");th.innerHTML="";
+  if(item.thumb){const im=document.createElement("img");im.src=item.thumb;im.alt="Превью готового файла";th.appendChild(im);}
+  else{const ic=document.createElement("div");ic.className="dl-icon";ic.innerHTML=`<b>${item.kind}</b><span>векторный файл</span>`;th.appendChild(ic);}
+  const sv=$("dlSave");sv.href=item.url;sv.setAttribute("download",item.name);
+  const op=$("dlOpen");op.href=item.url;
+  $("dlHint").innerHTML=auto
+    ?'Если браузер <b>не сохранил файл автоматически</b> (частая причина — блокировка повторных автозагрузок), нажмите «Скачать файл» — это прямая ссылка на готовый файл. Все файлы также доступны в панели «Файлы» слева внизу.'
+    :'В этом окружении автозагрузка недоступна. Нажмите <b>«Скачать файл»</b> — прямая ссылка сохранит файл. Либо откройте его в вкладке и сохраните вручную (ПКМ → «Сохранить изображение как…»).';;
+  $("dlOverlay").hidden=false;
+  setTimeout(()=>sv.focus(),60);
+}
+function closeDlModal(){
+  $("dlOverlay").hidden=true;
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+$("dlClose").addEventListener("click",closeDlModal);
+$("dlOverlay").addEventListener("click",e=>{if(e.target===$("dlOverlay"))closeDlModal();});
+$("dlSave").addEventListener("click",()=>{toast("Сохранение запущено напрямую","info");setTimeout(closeDlModal,400);});
+/* ---------- панель файлов ---------- */
+function renderTray(){
+  $("trayCount").textContent=DL.length;
+  const list=$("trayList");list.innerHTML="";
+  if(!DL.length){const e=document.createElement("div");e.className="tray-empty";e.textContent="Пока пусто. Экспортируйте кадр или метку — готовые файлы появятся здесь и будут доступны для повторного скачивания.";list.appendChild(e);return;}
+  DL.forEach(it=>{
+    const row=document.createElement("div");row.className="tray-item";
+    const th=document.createElement("div");th.className="tray-thumb";
+    if(it.thumb){const im=document.createElement("img");im.src=it.thumb;im.alt="";th.appendChild(im);}
+    else{const ic=document.createElement("i");ic.textContent=it.kind;th.appendChild(ic);}
+    const meta=document.createElement("div");meta.className="tray-meta";
+    const b=document.createElement("b");b.textContent=it.name;b.title=it.name;
+    const sp=document.createElement("span");sp.textContent=`${it.kind} · ${fmtSize(it.size)} · ${it.time.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}`;
+    meta.appendChild(b);meta.appendChild(sp);
+    const a=document.createElement("a");a.className="tray-dl";a.href=it.url;a.download=it.name;a.title="Скачать ещё раз";a.setAttribute("aria-label","Скачать "+it.name);
+    a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>';
+    row.appendChild(th);row.appendChild(meta);row.appendChild(a);
+    list.appendChild(row);
+  });
+}
+$("trayBtn").addEventListener("click",()=>{
+  const p=$("trayPanel");p.hidden=!p.hidden;
+  $("trayBtn").setAttribute("aria-expanded",String(!p.hidden));
+});
+$("trayClear").addEventListener("click",()=>{
+  DL.forEach(d=>URL.revokeObjectURL(d.url));DL.length=0;renderTray();
+  if(!$("dlOverlay").hidden)closeDlModal();
+  toast("Список файлов очищен","info");
+});
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(!$("dlOverlay").hidden)closeDlModal();
+    else if(!$("trayPanel").hidden){$("trayPanel").hidden=true;$("trayBtn").setAttribute("aria-expanded","false");}
+  }
+});
+/* ---------- экспорт ---------- */
+function exportImage(){
+  if(!IMG){toast("Сначала загрузите изображение","bad");return;}
+  if(busy)return;busy=true;$("bDown").disabled=true;
+  const{W,H}=exportDims();
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  drawScene(c.getContext("2d"),W,H,{export:true});
+  const mime={png:"image/png",jpeg:"image/jpeg",webp:"image/webp"}[S.fmt];
+  const q=S.fmt==="png"?undefined:S.quality/100;
+  c.toBlob(b=>{
+    busy=false;$("bDown").disabled=false;
+    if(!b){toast("Не удалось собрать файл в этом браузере","bad");return;}
+    let ext=S.fmt;
+    if(S.fmt==="webp"&&b.type!=="image/webp"){ext="png";toast("WebP не поддержан браузером — сохранён PNG","info");}
+    deliverBlob(b,`${IMG_NAME}-wm.${ext}`,c);
+  },mime,q);
+}
+function exportHybrid(){
+  if(!IMG){toast("Сначала загрузите изображение","bad");return;}
+  if(busy)return;busy=true;
+  let{W,H}=exportDims();
+  const cap=4096/Math.max(W,H);if(cap<1){W=Math.round(W*cap);H=Math.round(H*cap);}
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  drawScene(c.getContext("2d"),W,H,{export:true,contentOnly:true});
+  const dataURL=c.toDataURL("image/jpeg",.92);
+  const g=geometry(W,H),k=g.iw/1600,dh=Math.round(1600*g.ih/g.iw);
+  const body=buildBody(S,false,1600,dh);
+  const blend=S.blend==="source-over"?"normal":S.blend;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <!-- ГИБРИД: растровый кадр с грейдингом + векторная ватермарка. Метка масштабируется без потерь -->
+  <image href="${dataURL}" xlink:href="${dataURL}" x="0" y="0" width="${W}" height="${H}"/>
+  <clipPath id="cp"><rect x="${g.ix.toFixed(1)}" y="${g.iy.toFixed(1)}" width="${g.iw.toFixed(1)}" height="${g.ih.toFixed(1)}"/></clipPath>
+  <g clip-path="url(#cp)"><g transform="translate(${g.ix.toFixed(1)} ${g.iy.toFixed(1)}) scale(${k.toFixed(4)})" style="mix-blend-mode:${blend}">
+${body}
+  </g></g>
+</svg>`;
+  busy=false;
+  deliverBlob(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),`${IMG_NAME}-wm-hybrid.svg`,c);
+}
+function exportWmPng(){
+  if(busy)return;busy=true;
+  const blob=new Blob([wrap(buildBody(S,false))],{type:"image/svg+xml;charset=utf-8"});
+  const url=URL.createObjectURL(blob),img=new Image();
+  const done=()=>{busy=false;URL.revokeObjectURL(url);};
+  img.onload=()=>{try{
+    const c=document.createElement("canvas");c.width=2048;c.height=1152;
+    c.getContext("2d").drawImage(img,0,0,2048,1152);
+    c.toBlob(b=>{if(b){deliverBlob(b,"dimonchik3d-watermark.png",c);}else toast("Не удалось собрать PNG","bad");done();},"image/png");
+  }catch(e){done();toast("Экспорт PNG заблокирован браузером","bad");}};
+  img.onerror=()=>{done();toast("Не удалось растеризовать SVG","bad");};
+  img.src=url;
+}
+function copyCode(){
+  const txt=wrap(buildBody(S,true));const done=()=>toast("SVG-код скопирован в буфер","info");
+  const fb=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();ok?done():toast("Скопируйте код вручную из панели ниже","bad");};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(fb);else fb();
+}
+/* ---------- пресеты ---------- */
+const WPRE=[
+  {color:"#b18cff",opacity:38,size:96,spacing:8,rotation:0,weight:700,shadow:true,shadowStr:45,glow:false,tile:false,posX:50,posY:50,link:true,blend:"source-over"},
+  {color:"#e879f9",opacity:55,size:88,spacing:12,rotation:0,weight:900,shadow:false,glow:true,glowStr:70,tile:false,posX:50,posY:50,link:true,blend:"screen"},
+  {color:"#8b5cf6",opacity:16,size:72,spacing:6,rotation:-30,weight:700,shadow:false,glow:false,tile:true,density:55,link:false,blend:"overlay"},
+  {color:"#7c3aed",opacity:60,size:64,spacing:4,rotation:0,weight:700,shadow:true,shadowStr:55,glow:false,tile:false,posX:85,posY:82,link:true,blend:"source-over"}
+];
+const GPRE=[
+  {bright:100,contrast:100,sat:100,temp:0,hue:0,vig:0,grain:0},
+  {bright:100,contrast:116,sat:112,temp:-6,hue:0,vig:35,grain:12},
+  {bright:106,contrast:92,sat:96,temp:14,hue:0,vig:10,grain:0},
+  {bright:102,contrast:118,sat:0,temp:0,hue:0,vig:25,grain:18}
+];
+document.querySelectorAll(".wpreset").forEach(b=>b.addEventListener("click",()=>{Object.assign(S,WPRE[+b.dataset.p]);syncInputs();render();toast("Пресет метки применён","info");}));
+document.querySelectorAll(".gpreset").forEach(b=>b.addEventListener("click",()=>{Object.assign(S,GPRE[+b.dataset.g]);syncInputs();render();toast("Грейд-пресет применён","info");}));
+function hslHex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))),to=x=>Math.round(255*x).toString(16).padStart(2,"0");return "#"+to(f(0))+to(f(8))+to(f(4));}
+const R=(a,b)=>a+Math.random()*(b-a);
+$("bRandom").addEventListener("click",()=>{S.color=hslHex(R(255,305),R(72,95),R(60,74));S.opacity=Math.round(R(22,60));S.spacing=Math.round(R(2,15));S.rotation=[0,0,-18,12,-30][Math.floor(R(0,5))];S.weight=[400,700,900][Math.floor(R(0,3))];S.shadow=Math.random()<.75;S.shadowStr=Math.round(R(25,70));S.glow=Math.random()<.4;S.glowStr=Math.round(R(40,85));syncInputs();render();toast("Случайный фиолетовый стиль применён","info");});
+$("bReset").addEventListener("click",()=>{try{localStorage.removeItem(KEY);}catch(e){}S=Object.assign({},DEF);syncInputs();document.querySelectorAll("#bgSeg button").forEach(b=>b.classList.toggle("on",b.dataset.bg===S.bg));render();toast("Все параметры сброшены. Изображение оставлено","info");});
+/* ---------- drag / клавиатура / compare ---------- */
+let drag=null;
+stage.addEventListener("pointerdown",e=>{if(S.tile)return;drag={x:e.clientX,y:e.clientY,px:S.posX,py:S.posY};stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");});
+stage.addEventListener("pointermove",e=>{if(!drag||!lastG)return;const iw=lastG.iw/dpr,ih=lastG.ih/dpr;if(iw<2||ih<2)return;S.posX=clamp(drag.px+(e.clientX-drag.x)/iw*100,0,100);S.posY=clamp(drag.py+(e.clientY-drag.y)/ih*100,0,100);$("cPosX").value=Math.round(S.posX);$("cPosY").value=Math.round(S.posY);render();});
+["pointerup","pointercancel"].forEach(ev=>stage.addEventListener(ev,()=>{drag=null;stage.classList.remove("dragging");}));
+stage.addEventListener("keydown",e=>{if(S.tile)return;const st=e.shiftKey?5:1;let used=true;
+  if(e.key==="ArrowLeft")S.posX=clamp(S.posX-st,0,100);else if(e.key==="ArrowRight")S.posX=clamp(S.posX+st,0,100);
+  else if(e.key==="ArrowUp")S.posY=clamp(S.posY-st,0,100);else if(e.key==="ArrowDown")S.posY=clamp(S.posY+st,0,100);else used=false;
+  if(used){e.preventDefault();$("cPosX").value=Math.round(S.posX);$("cPosY").value=Math.round(S.posY);render();}});
+const cmpOn=()=>{if(IMG){compare=true;markDirty();}},cmpOff=()=>{if(compare){compare=false;markDirty();}};
+$("bCompare").addEventListener("pointerdown",cmpOn);
+window.addEventListener("pointerup",cmpOff);
+$("bCompare").addEventListener("pointerleave",cmpOff);
+$("bCompare").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();cmpOn();}});
+$("bCompare").addEventListener("keyup",cmpOff);
+/* ---------- файл / drop / paste ---------- */
+$("fileIn").addEventListener("change",e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value="";});
+["hUpload","bUpload2"].forEach(id=>$(id).addEventListener("click",()=>$("fileIn").click()));
+["bRemove","bRemove2"].forEach(id=>$(id).addEventListener("click",removeImage));
+let depth=0;const dh=$("dropHint");
+stage.addEventListener("dragenter",e=>{e.preventDefault();depth++;dh.classList.add("show");});
+stage.addEventListener("dragover",e=>e.preventDefault());
+stage.addEventListener("dragleave",()=>{depth=Math.max(0,depth-1);if(!depth)dh.classList.remove("show");});
+stage.addEventListener("drop",e=>{e.preventDefault();depth=0;dh.classList.remove("show");const f=e.dataTransfer.files[0];if(f)loadFile(f);});
+window.addEventListener("paste",e=>{
+  const items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+  for(const it of items){if(it.type.startsWith("image/")){const f=it.getAsFile();if(f){loadFile(f);e.preventDefault();break;}}}
+});
+$("bGrid").addEventListener("click",()=>{S.grid=!S.grid;$("bGrid").classList.toggle("on",S.grid);render();});
+document.querySelectorAll("#bgSeg button").forEach(b=>b.addEventListener("click",()=>{if(IMG)return;S.bg=b.dataset.bg;document.querySelectorAll("#bgSeg button").forEach(x=>x.classList.toggle("on",x===b));render();}));
+/* ---------- контролы ---------- */
+function syncInputs(){
+  $("cColor").value=S.color;$("cOpacity").value=S.opacity;$("cSize").value=S.size;$("cSpacing").value=S.spacing;$("cRotation").value=S.rotation;
+  $("cWeight").value=String(S.weight);$("cFont").value=S.font;$("cBlend").value=S.blend;
+  $("cShadow").checked=S.shadow;$("cShadowStr").value=S.shadowStr;$("cGlow").checked=S.glow;$("cGlowStr").value=S.glowStr;
+  $("cTile").checked=S.tile;$("cDensity").value=S.density;$("cLink").checked=S.link;$("cName").value=S.name;$("cLinkText").value=S.linkText;
+  $("cPosX").value=Math.round(S.posX);$("cPosY").value=Math.round(S.posY);
+  $("aBright").value=S.bright;$("aContrast").value=S.contrast;$("aSat").value=S.sat;$("aTemp").value=S.temp;$("aHue").value=S.hue;$("aVig").value=S.vig;$("aGrain").value=S.grain;
+  $("cropSel").value=S.crop;$("cropPos").value=S.cropPos;$("pad").value=S.pad;$("padColor").value=S.padColor;
+  $("fFormat").value=S.fmt;$("fSize").value=S.outSize;$("fQuality").value=S.quality;
+  $("bGrid").classList.toggle("on",S.grid);
+  document.querySelectorAll("#bgSeg button").forEach(b=>b.classList.toggle("on",b.dataset.bg===S.bg));
+}
+const bindRange=(id,key)=>$(id).addEventListener("input",e=>{S[key]=+e.target.value;render();});
+[["cOpacity","opacity"],["cSize","size"],["cSpacing","spacing"],["cRotation","rotation"],["cShadowStr","shadowStr"],["cGlowStr","glowStr"],["cDensity","density"],["cPosX","posX"],["cPosY","posY"],["aBright","bright"],["aContrast","contrast"],["aSat","sat"],["aTemp","temp"],["aHue","hue"],["aVig","vig"],["aGrain","grain"],["cropPos","cropPos"],["pad","pad"],["fQuality","quality"]].forEach(([id,k])=>bindRange(id,k));
+$("cColor").addEventListener("input",e=>{S.color=e.target.value;render();});
+$("padColor").addEventListener("input",e=>{S.padColor=e.target.value;render();});
+$("cBlend").addEventListener("change",e=>{S.blend=e.target.value;render();});
+$("cWeight").addEventListener("change",e=>{S.weight=+e.target.value;render();});
+$("cFont").addEventListener("change",e=>{S.font=e.target.value;render();});
+$("cShadow").addEventListener("change",e=>{S.shadow=e.target.checked;render();});
+$("cGlow").addEventListener("change",e=>{S.glow=e.target.checked;render();});
+$("cTile").addEventListener("change",e=>{S.tile=e.target.checked;if(S.tile&&S.rotation===0){S.rotation=-30;$("cRotation").value=-30;}render();});
+$("cLink").addEventListener("change",e=>{S.link=e.target.checked;render();});
+$("cName").addEventListener("input",e=>{S.name=e.target.value;render();});
+$("cLinkText").addEventListener("input",e=>{S.linkText=e.target.value;render();});
+$("cropSel").addEventListener("change",e=>{S.crop=e.target.value;render();});
+$("fFormat").addEventListener("change",e=>{S.fmt=e.target.value;render();});
+$("fSize").addEventListener("change",e=>{S.outSize=e.target.value;render();});
+$("bDown").addEventListener("click",exportImage);
+$("bHybrid").addEventListener("click",exportHybrid);
+$("bSvg").addEventListener("click",()=>{deliverBlob(new Blob([wrap(buildBody(S,true))],{type:"image/svg+xml;charset=utf-8"}),"dimonchik3d-watermark.svg",null);});
+$("bPng").addEventListener("click",exportWmPng);
+$("bCopy").addEventListener("click",copyCode);$("bCopy2").addEventListener("click",copyCode);
+const swBox=$("swatches");
+SW.forEach(([c,n])=>{const b=document.createElement("button");b.className="sw";b.dataset.c=c;b.style.background=c;b.title=n;b.setAttribute("aria-label","Цвет "+n);b.addEventListener("click",()=>{S.color=c;$("cColor").value=c;render();});swBox.appendChild(b);});
+const AG=[[15,18,"Левый верх"],[50,18,"Центр верх"],[85,18,"Правый верх"],[15,50,"Левый край"],[50,50,"Центр"],[85,50,"Правый край"],[15,82,"Левый низ"],[50,82,"Центр низ"],[85,82,"Правый низ"]];
+AG.forEach(([x,y,t])=>{const b=document.createElement("button");b.title=t;b.setAttribute("aria-label",t);b.addEventListener("click",()=>{S.posX=x;S.posY=y;$("cPosX").value=x;$("cPosY").value=y;render();});$("agrid").appendChild(b);});
+/* ---------- resize / restore / init ---------- */
+if(window.ResizeObserver)new ResizeObserver(()=>markDirty()).observe(stage);
+window.addEventListener("resize",()=>markDirty());
+try{const raw=localStorage.getItem(KEY);
+  if(raw){const p=JSON.parse(raw);
+    if(/^#[0-9a-f]{6}$/i.test(p.color||""))S.color=p.color;
+    if(/^#[0-9a-f]{6}$/i.test(p.padColor||""))S.padColor=p.padColor;
+    [["opacity",5,100],["size",40,180],["spacing",0,24],["rotation",-45,45],["shadowStr",0,100],["glowStr",0,100],["density",10,100],["posX",0,100],["posY",0,100],["bright",50,150],["contrast",50,150],["sat",0,200],["temp",-100,100],["hue",-60,60],["vig",0,100],["grain",0,100],["cropPos",0,100],["pad",0,18],["quality",50,100]].forEach(([k,a,b])=>{if(typeof p[k]==="number")S[k]=clamp(Math.round(p[k]),a,b);});
+    if([400,700,900].includes(p.weight))S.weight=p.weight;
+    if(FONTS.includes(p.font))S.font=p.font;
+    if(["source-over","overlay","soft-light","screen","multiply"].includes(p.blend))S.blend=p.blend;
+    ["shadow","glow","tile","link","grid"].forEach(k=>{if(typeof p[k]==="boolean")S[k]=p[k];});
+    if(typeof p.name==="string")S.name=p.name.slice(0,40);
+    if(typeof p.linkText==="string")S.linkText=p.linkText.slice(0,60);
+    if(["scene","dark","paper","checker"].includes(p.bg))S.bg=p.bg;
+    if(["orig","1.7778","1.3333","1","1.5","2.3333","0.5625"].includes(p.crop))S.crop=p.crop;
+    if(["png","jpeg","webp"].includes(p.fmt))S.fmt=p.fmt;
+    if(["orig","4096","2048","1080"].includes(p.outSize))S.outSize=p.outSize;
+    restored=true;}
+}catch(e){}
+syncInputs();syncImgUI();renderTray();render();
+if(restored)setTimeout(()=>toast("Настройки восстановлены из прошлой сессии","info"),600);
+})();
+</script>
+</body>
+</html>
